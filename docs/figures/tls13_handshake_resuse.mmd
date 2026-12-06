@@ -1,0 +1,14 @@
+sequenceDiagram
+    autonumber
+    participant C as Client sidecar (k6)
+    participant S as Server sidecar (httpbin)
+
+    Note over C,S: Resumed handshake (new TCP connection, ticket from an earlier one)
+    rect rgba(235, 104, 52, 0.15)
+    C->>S: ClientHello + key_share + pre_shared_key (ticket)
+    S->>C: ServerHello + key_share + pre_shared_key (accepted)
+    end
+    S->>C: EncryptedExtensions, Finished (no certificates, no signatures)
+    C->>S: Finished
+    C->>S: HTTP request
+    S->>C: HTTP response

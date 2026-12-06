@@ -1,0 +1,17 @@
+sequenceDiagram
+    autonumber
+    participant C as Client sidecar (k6)
+    participant S as Server sidecar (httpbin)
+
+    Note over C,S: Full handshake (new TCP connection, no ticket)
+    rect rgba(235, 104, 52, 0.15)
+    C->>S: ClientHello + key_share<br/>X25519: 32 B · X25519MLKEM768: 1216 B
+    S->>C: ServerHello + key_share<br/>X25519: 32 B · X25519MLKEM768: 1120 B
+    end
+    rect rgba(42, 120, 214, 0.12)
+    S->>C: EncryptedExtensions, CertificateRequest,<br/>Certificate (RSA-2048), CertificateVerify, Finished
+    C->>S: Certificate (RSA-2048), CertificateVerify, Finished
+    end
+    S->>C: NewSessionTicket (stored by the client)
+    C->>S: HTTP request
+    S->>C: HTTP response
